@@ -82,6 +82,62 @@ def list_control_rigs() -> List[str]:
     return [p.control_rig.get_class().get_name() for p in rigs]
 
 
+def list_controls(ctx: SnapContext) -> List[str]:
+    """Return all control names from the rig."""
+    keys = ctx.hierarchy.get_all_keys()
+    return sorted([
+        str(k.name) for k in keys
+        if k.type == unreal.RigElementType.CONTROL
+    ])
+
+
+def list_bones(ctx: SnapContext) -> List[str]:
+    """Return all bone names from the rig."""
+    keys = ctx.hierarchy.get_all_keys()
+    return sorted([
+        str(k.name) for k in keys
+        if k.type == unreal.RigElementType.BONE
+    ])
+
+
+def find_switch_control(ctx: SnapContext, ik_control: str) -> Optional[str]:
+    """Find the IK/FK switch control that is a child of the given IK control.
+
+    Returns None if no switch control is found.
+    """
+    ik_key = unreal.RigElementKey(name=ik_control, type=unreal.RigElementType.CONTROL)
+    children = ctx.hierarchy.get_children(ik_key)
+
+    for child in children:
+        if child.type == unreal.RigElementType.CONTROL:
+            name = str(child.name).lower()
+            if "switch" in name or "ikfk" in name or "ik_fk" in name:
+                return str(child.name)
+    return None
+
+
+def compute_ik_rotation_offset(ctx: SnapContext, ik_control: str, end_bone: str) -> List[float]:
+    """Compute the quaternion delta between the end bone and IK control.
+
+    Returns [x, y, z, w] such that ``bone_rot * delta = control_rot``.
+    The rig should be posed so the IK matches the FK for accurate results.
+    """
+    bone_xf = _get_bone_world_transform(ctx.hierarchy, end_bone)
+    ctrl_key = unreal.RigElementKey(name=ik_control, type=unreal.RigElementType.CONTROL)
+    ctrl_xf = ctx.hierarchy.get_global_transform(ctrl_key)
+
+    bq = bone_xf.rotation
+    cq = ctrl_xf.rotation
+
+    # delta = inverse(bone_rot) * control_rot
+    inv_bx, inv_by, inv_bz, inv_bw = (-bq.x, -bq.y, -bq.z, bq.w)
+    dx, dy, dz, dw = _quat_multiply(
+        inv_bx, inv_by, inv_bz, inv_bw,
+        cq.x, cq.y, cq.z, cq.w,
+    )
+    return [dx, dy, dz, dw]
+
+
 # ---------------------------------------------------------------------------
 # Low-level helpers
 # ---------------------------------------------------------------------------

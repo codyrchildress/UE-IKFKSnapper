@@ -69,9 +69,32 @@ Edit `limb_config.json` to match your rig's control and bone names:
 | `pole_control_type` | Usually `"vector"` or `"position"` |
 | `ik_rotation_offset` | Quaternion [x,y,z,w] delta between bone and IK control rotation |
 
-### Finding the IK Rotation Offset
+### Setup Wizard (Recommended)
 
-If the IK control rotation doesn't match the bone after snapping, you need to determine the rotation offset:
+The easiest way to configure a new limb is using the built-in Setup Wizard:
+
+1. Open the IK/FK Snapper tool
+2. Select your Control Rig from the dropdown
+3. Click **"+ Setup New Limb"**
+4. Fill in the fields using the dropdown lists (populated from your rig):
+   - **Limb Key**: Unique identifier (e.g., `arm_l`, `leg_r`)
+   - **Label**: Display name in the UI
+   - **FK Controls**: Select the 3 FK controls (root, mid, end)
+   - **Bones**: Select the corresponding 3 bones
+   - **IK Control**: The IK hand/foot control
+   - **Pole Control**: The pole vector control
+   - **IK/FK Switch**: Auto-detected when you select the IK control
+5. Set the switch values (IK=0, FK=1 or vice versa depending on your rig)
+6. **Pose the limb** so IK matches FK exactly, then click **"Compute"** to calculate the rotation offset
+7. Click **"Save Limb"**
+
+### Manual Configuration
+
+Alternatively, edit `limb_config.json` directly.
+
+### Finding the IK Rotation Offset Manually
+
+If you need to compute the rotation offset manually:
 
 1. Manually pose the arm in FK mode
 2. Manually match the IK control to the hand bone
