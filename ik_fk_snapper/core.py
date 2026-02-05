@@ -397,8 +397,12 @@ def _set_control_transform(
     euler_order = _get_preferred_euler_order(ctx.hierarchy, control_name)
 
     if ct == "world_transform":
+        offset = _get_control_offset(ctx.hierarchy, control_name)
+        unreal.log(f"[IKFKSnapper] _set_control_transform: control='{control_name}' offset_pos=({offset.translation.x:.2f}, {offset.translation.y:.2f}, {offset.translation.z:.2f})")
+        unreal.log(f"[IKFKSnapper]   world_pos=({xform.translation.x:.2f}, {xform.translation.y:.2f}, {xform.translation.z:.2f})")
         local = _world_to_local(ctx.hierarchy, control_name, xform)
         euler = _transform_to_euler(local, euler_order)
+        unreal.log(f"[IKFKSnapper]   local_pos=({euler.location.x:.2f}, {euler.location.y:.2f}, {euler.location.z:.2f})")
         _CRSeqLib.set_local_control_rig_euler_transform(
             ctx.level_sequence, ctx.control_rig,
             control_name, fn, euler,
@@ -613,6 +617,8 @@ def snap_fk_to_ik_at_frame(
     causes the rig to evaluate in the wrong mode on frame N+1).
     """
     # Read bone world transforms (rig already evaluated at this frame)
+    unreal.log(f"[IKFKSnapper] snap_fk_to_ik: limb={limb.label}, ik_control={limb.ik_control}, pole={limb.pole_control}")
+    unreal.log(f"[IKFKSnapper]   bones: {limb.bones}")
     root_xform = _get_bone_world_transform(ctx.hierarchy, limb.bones[0])
     mid_xform = _get_bone_world_transform(ctx.hierarchy, limb.bones[1])
     end_xform = _get_bone_world_transform(ctx.hierarchy, limb.bones[-1])
@@ -647,20 +653,41 @@ def snap_ik_to_fk_at_frame(
 
     When *key_switch* is False the IK/FK switch control is left untouched.
     """
-    # Read bone local transforms → set FK controls (rotation only)
-    # FK controls represent joint rotations, which are the bone's local
-    # (parent-relative) rotations.
+    # Set FK controls to match bone world rotations.
+    # For child controls, the offset rotation equals the parent bone's world
+    # rotation, so we compute: local_rot = inverse(parent_bone_world) * bone_world
+    # For the first control, we use its actual offset.
     fn = _frame_number(frame)
-    for bone_name, fk_ctrl in zip(limb.bones, limb.fk_controls):
-        bone_local = _get_bone_local_transform(ctx.hierarchy, bone_name)
-        bq = bone_local.rotation
+    bone_world_rots = []  # Cache bone world rotations
+
+    for bone_name in limb.bones:
+        bone_world = _get_bone_world_transform(ctx.hierarchy, bone_name)
+        bone_world_rots.append(bone_world.rotation)
+
+    for i, (bone_name, fk_ctrl) in enumerate(zip(limb.bones, limb.fk_controls)):
+        bq = bone_world_rots[i]
+
+        if i == 0:
+            # First control: use its actual offset
+            offset = _get_control_offset(ctx.hierarchy, fk_ctrl)
+            oq = offset.rotation
+        else:
+            # Child controls: offset rotation = parent bone's world rotation
+            oq = bone_world_rots[i - 1]
+
+        # local_rot = inverse(offset_rot) * bone_world_rot
+        inv_ox, inv_oy, inv_oz, inv_ow = (-oq.x, -oq.y, -oq.z, oq.w)
+        rx, ry, rz, rw = _quat_multiply(
+            inv_ox, inv_oy, inv_oz, inv_ow,
+            bq.x, bq.y, bq.z, bq.w,
+        )
 
         # Decompose using the control's preferred euler order
         euler_order = _get_preferred_euler_order(ctx.hierarchy, fk_ctrl)
         if "YZX" in euler_order.upper():
-            pitch, yaw, roll = _quat_to_euler_yzx(bq.x, bq.y, bq.z, bq.w)
+            pitch, yaw, roll = _quat_to_euler_yzx(rx, ry, rz, rw)
         else:
-            rot = bq.rotator()
+            rot = unreal.Quat(x=rx, y=ry, z=rz, w=rw).rotator()
             pitch, yaw, roll = rot.pitch, rot.yaw, rot.roll
 
         euler = unreal.EulerTransform(

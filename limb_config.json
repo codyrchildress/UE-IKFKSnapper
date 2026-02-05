@@ -33,53 +33,68 @@
             ],
             "ik_control": "R Arm IK",
             "pole_control": "R Arm PV",
-            "ikfk_switch_control": "IK FK Switch",
+            "ikfk_switch_control": "IK FK Switch_3",
             "bones": [
                 "R_arm_shoulderTwist0_env",
                 "R_arm_elbow_env",
                 "R_arm_hand_env"
             ],
-            "ik_value": 1.0,
-            "fk_value": 0.0,
-            "pole_offset": 50.0
+            "ik_value": 0,
+            "fk_value": 1,
+            "pole_offset": 50.0,
+            "switch_type": "bool",
+            "fk_control_type": "world_transform",
+            "ik_control_type": "world_transform",
+            "pole_control_type": "vector",
+            "ik_rotation_offset": [-0.698987, 0.012598, 0.005781, 0.715001]
         },
         "leg_l": {
             "label": "Left Leg",
             "fk_controls": [
-                "thigh_fk_ctrl_l",
-                "calf_fk_ctrl_l",
-                "foot_fk_ctrl_l"
+                "L Leg HipTwist0 Env",
+                "L Leg Knee Env",
+                "L Leg Ankle Env"
             ],
-            "ik_control": "foot_ik_ctrl_l",
-            "pole_control": "knee_pv_ctrl_l",
-            "ikfk_switch_control": "leg_ikfk_switch_l",
+            "ik_control": "L Leg IK",
+            "pole_control": "L Leg PV",
+            "ikfk_switch_control": "IK FK Switch_2",
             "bones": [
-                "thigh_l",
-                "calf_l",
-                "foot_l"
+                "L_leg_hipTwist0_env",
+                "L_leg_knee_env",
+                "L_leg_ankle_env"
             ],
-            "ik_value": 1.0,
-            "fk_value": 0.0,
-            "pole_offset": 50.0
+            "ik_value": 0,
+            "fk_value": 1,
+            "pole_offset": 50.0,
+            "switch_type": "bool",
+            "fk_control_type": "world_transform",
+            "ik_control_type": "world_transform",
+            "pole_control_type": "vector",
+            "ik_rotation_offset": [-0.504449, 0.504449, 0.495511, -0.495511]
         },
         "leg_r": {
             "label": "Right Leg",
             "fk_controls": [
-                "thigh_fk_ctrl_r",
-                "calf_fk_ctrl_r",
-                "foot_fk_ctrl_r"
+                "R Leg HipTwist0 Env",
+                "R Leg Knee Env",
+                "R Leg Ankle Env"
             ],
-            "ik_control": "foot_ik_ctrl_r",
-            "pole_control": "knee_pv_ctrl_r",
-            "ikfk_switch_control": "leg_ikfk_switch_r",
+            "ik_control": "R Leg IK",
+            "pole_control": "R Leg PV",
+            "ikfk_switch_control": "IK FK Switch_4",
             "bones": [
-                "thigh_r",
-                "calf_r",
-                "foot_r"
+                "R_leg_hipTwist0_env",
+                "R_leg_knee_env",
+                "R_leg_ankle_env"
             ],
-            "ik_value": 1.0,
-            "fk_value": 0.0,
-            "pole_offset": 50.0
+            "ik_value": 0,
+            "fk_value": 1,
+            "pole_offset": 50.0,
+            "switch_type": "bool",
+            "fk_control_type": "world_transform",
+            "ik_control_type": "world_transform",
+            "pole_control_type": "vector",
+            "ik_rotation_offset": [-0.495511, 0.495511, -0.504449, 0.504448]
         }
     }
 }
